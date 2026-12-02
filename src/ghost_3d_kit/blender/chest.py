@@ -70,7 +70,7 @@ def measure():
     return {"triangles_evaluated": tris, "mesh_count": meshes, "meshes_with_uvs": with_uv,
             "materials": sorted(mats), "bounds_min": [round(c, 4) for c in lo],
             "bounds_max": [round(c, 4) for c in hi],
-            "dimensions": [round(h - l, 4) for h, l in zip(hi, lo)],
+            "dimensions": [round(hi[i] - lo[i], 4) for i in range(3)],
             "blender_api_version": ".".join(map(str, bpy.app.version))}
 
 
