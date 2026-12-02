@@ -1,2 +1,0 @@
-[console_scripts]
-ghost-3d-kit = ghost_3d_kit.cli:main
