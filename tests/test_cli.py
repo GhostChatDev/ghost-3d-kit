@@ -168,3 +168,16 @@ def test_scenario_live_fails_closed(ws):
     path = write_brief(ws, b)
     assert main(["run", path, "--provider", "scenario"]) == 2
     assert not (ws / "out" / "treasure-chest" / "manifest.json").exists()
+
+
+def test_non_godot_engines_valid_brief_but_unsupported_run(ws, capsys):
+    for eng in ("unity", "unreal", "generic"):
+        b = brief(target_engine=eng)
+        p = write_brief(ws, b, f"{eng}.json")
+        assert main(["plan", p]) == 0
+        plan = json.loads(capsys.readouterr().out)
+        assert plan["executable"] is False
+        assert any("target_engine" in u for u in plan["unsupported"])
+        assert main(["run", p, "--provider", "mock"]) == 2
+        capsys.readouterr()
+
