@@ -13,6 +13,9 @@ PLAN_VERSION = 1
 def unsupported_requirements(brief: dict[str, Any]) -> list[str]:
     provider = brief["generation"]["provider"]
     out: list[str] = []
+    if brief["target_engine"] != "godot":
+        out.append(f"target_engine {brief['target_engine']!r}: only 'godot' handoff is "
+                   "implemented in this release")
     if provider == "scenario":
         out.append("generation.provider 'scenario': live Scenario execution is not "
                    "implemented in this release (see docs/integrations/scenario.md)")

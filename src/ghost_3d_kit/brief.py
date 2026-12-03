@@ -13,11 +13,11 @@ from .errors import KitError
 SCHEMA_VERSION = 1
 ASSET_ID_RE = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$")
 CLIP_RE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_-]{0,63}$")
-ENGINES = ("godot",)
+ENGINES = ("godot", "unity", "unreal", "generic")
 FORMATS = ("glb",)
 PROVIDERS = ("mock", "blender", "scenario")
 MAX_TRIANGLES_LIMIT = 2_000_000
-TEXTURE_MIN, TEXTURE_MAX = 64, 8192
+TEXTURE_SIZES = (256, 512, 1024, 2048, 4096)
 
 TOP_FIELDS = {
     "schema_version": int,
@@ -114,11 +114,9 @@ def validate_brief(data: Any) -> dict[str, Any]:
                       f"(supported: {', '.join(FORMATS)})")
     if ok("max_triangles") and not 1 <= data["max_triangles"] <= MAX_TRIANGLES_LIMIT:
         errors.append(f"max_triangles: must be between 1 and {MAX_TRIANGLES_LIMIT}")
-    if ok("texture_size"):
-        t = data["texture_size"]
-        if not (TEXTURE_MIN <= t <= TEXTURE_MAX and t & (t - 1) == 0):
-            errors.append(f"texture_size: must be a power of two from {TEXTURE_MIN} "
-                          f"to {TEXTURE_MAX}")
+    if ok("texture_size") and data["texture_size"] not in TEXTURE_SIZES:
+        allowed_tex = ", ".join(str(x) for x in TEXTURE_SIZES)
+        errors.append(f"texture_size: must be one of {allowed_tex}")
     if ok("animation_clips"):
         clips = data["animation_clips"]
         for i, clip in enumerate(clips):
