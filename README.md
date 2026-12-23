@@ -111,6 +111,7 @@ bash scripts/smoke.sh
   - `skills/3d-world-look/SKILL.md`
 - `docs/godot-handoff.md` — Manual Godot 4 `.glb` placement and verification checklist.
 - `docs/integrations/scenario.md` — Honest boundary and credit/quote rules for future Scenario integration.
+- `completebuildplan.md` — What comes next: 12 steps, each with a check and a text to give to a coding agent.
 - `docs/upstream.md` — Primary documentation sources and provenance disclosure.
 - `docs/starter-instructions.md` — The owner's first instructions for this repository (history).
 - `tests/` — `pytest` suite covering brief validation, CLI runs, determinism, path traversal/symlinks, and manifest tampering.
