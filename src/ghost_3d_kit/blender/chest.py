@@ -44,7 +44,7 @@ def build():
     lid.scale = (1, 1.0, 1)
     lid.data.materials.append(wood)
     for i, x in enumerate((-0.35, 0.35)):
-        box(f"Band{i}", (0.06, 0.62, 0.52), (x, 0, 0.25), iron)
+        box(f"Band{i}", (0.06, 0.62, 0.52), (x, 0, 0.26), iron)  # 0.26: rests on the floor
     box("Lock", (0.16, 0.06, 0.2), (0, -0.31, 0.45), gold)
 
 

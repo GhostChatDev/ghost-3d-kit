@@ -11,6 +11,7 @@ from typing import Any
 
 from .brief import canonical_json, load_brief
 from .errors import KitError
+from .glb import inspect_glb
 from .manifest import artifact_entry, build_manifest
 from .paths import resolve_inside
 from .plan import build_plan, unsupported_requirements
@@ -125,6 +126,13 @@ def _blender(brief: dict, run_dir: Path) -> dict:
             tail = (proc.stderr or proc.stdout)[-800:]
             raise KitError(1, [f"Blender run failed (exit {proc.returncode}): {tail}"])
         info = json.loads(info_tmp.read_text(encoding="utf-8"))
+        try:
+            exported = inspect_glb(glb_tmp)
+        except ValueError as exc:
+            raise KitError(1, [f"Blender wrote an unusable GLB: {exc}"]) from None
+        if exported["triangles"] != info["triangles_evaluated"]:
+            raise KitError(1, [f"the GLB has {exported['triangles']} triangles but Blender "
+                               f"measured {info['triangles_evaluated']}"])
         run_dir.mkdir()
         shutil.copyfile(glb_tmp, resolve_inside(run_dir, rel))
     info["blender_version"] = version

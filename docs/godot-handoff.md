@@ -7,7 +7,7 @@ This guide explains how to bring a `.glb` asset into Godot 4 and verify it by ha
 ## 1. When you have a real `.glb` vs. a mock run
 
 - **Mock run (`--provider mock`):** Produces `mock-artifact.json`, `report.md`, and `manifest.json`. It **never** creates a `.glb`. Do not copy mock files into Godot.
-- **Local Blender run (`--provider blender`):** Produces `out/<asset_id>/<asset_id>.glb` along with `blender-metrics.json`, `report.md`, and `manifest.json`. Verify the manifest first:
+- **Local Blender run (`--provider blender`):** Produces `out/<asset_id>/<asset_id>.glb` along with `blender-inspection.json`, `report.md`, and `manifest.json`. Verify the manifest first:
   ```bash
   python -m ghost_3d_kit validate out/<asset_id>/manifest.json
   ```
@@ -30,7 +30,7 @@ When the editor focuses or runs `godot --headless --import`, Godot generates `tr
 
 ## 3. Scale and orientation checks
 
-- **Units:** 1 Blender unit = 1 meter = 1 Godot unit. Check `blender-metrics.json` (or `report.md`) for `dimensions` and `bounds_min` / `bounds_max`.
+- **Units:** 1 Blender unit = 1 meter = 1 Godot unit. Check `blender-inspection.json` (or `report.md`) for `dimensions` and `bounds_min` / `bounds_max`.
 - **Up axis:** glTF/GLB uses `+Y` up (`-Z` forward), which matches Godot 4's coordinate system. Blender converts `+Z` up to `+Y` up on glTF export automatically.
 - **Pivot / origin:** Place the asset in a test 3D scene at `(0, 0, 0)`. Confirm the bottom of a floor prop rests on the `Y = 0` plane (`bounds_min` Z in Blender ≈ `0.0`) rather than floating or sinking halfway through the floor.
 - **Transform:** Ensure the root node in Godot has scale `(1, 1, 1)` and rotation `(0, 0, 0)`.
@@ -60,7 +60,7 @@ When the editor focuses or runs `godot --headless --import`, Godot generates `tr
 
 Only mark Godot handoff as **passed** after a human or a verified Godot runner completes every item below:
 
-- [ ] `python -m ghost_3d_kit validate out/<asset_id>/manifest.json` exited with `0` and `execution_mode` is `blender` (not `mock`).
+- [ ] `python -m ghost_3d_kit validate out/<asset_id>/manifest.json` exited with `0` and `execution_mode` is `live` (not `mock`).
 - [ ] `<asset_id>.glb` copied into `res://assets/props/<asset_id>/` and imported without errors in the Godot Output panel.
 - [ ] Asset placed at `(0, 0, 0)` next to a 1m × 1m × 1m reference `MeshInstance3D` box; proportions and ground contact match expectations.
 - [ ] Materials appear intact under a `DirectionalLight3D` and `WorldEnvironment` (no missing-texture magenta, inverted normals, or unintended backface culling).

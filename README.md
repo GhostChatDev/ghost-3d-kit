@@ -39,7 +39,7 @@ python -m ghost_3d_kit plan examples/treasure-chest.json
 
 ### 3. Run the offline mock pipeline (`run`)
 
-Runs the offline mock workflow into `out/<asset_id>/` (customizable via `--out-root`). Writes `manifest.json`, `report.md`, and `mock-artifact.json`.
+Runs the offline mock workflow into `out/<asset_id>/` (another place: `--out FOLDER`). Writes `manifest.json`, `report.md`, and `mock-artifact.json`.
 
 - **Never** creates a fake `.glb`.
 - Refuses to overwrite an existing output directory (exits `2`).
@@ -49,15 +49,27 @@ Runs the offline mock workflow into `out/<asset_id>/` (customizable via `--out-r
 python -m ghost_3d_kit run examples/treasure-chest.json --provider mock
 ```
 
-If local Blender is installed and the brief sets `"provider": "blender"`, you can run the real procedural chest generator:
+With Blender on `PATH`, the same command builds a real chest, exports a `.glb` and measures it:
 
 ```bash
-python -m ghost_3d_kit run <blender-brief.json> --provider blender
+python -m ghost_3d_kit run examples/treasure-chest-blender.json --provider blender
 ```
+
+It always builds this one example chest. It does not turn the description into a model.
+
+No Blender app? On Linux x86_64 or an Apple Silicon Mac, use the official `bpy` package from PyPI (Python 3.13). CI does the same:
+
+```bash
+python3.13 -m venv .venv-blender
+.venv-blender/bin/pip install --require-hashes -r requirements-blender.txt
+export PATH="$PWD/scripts/blender-from-pypi:$PWD/.venv-blender/bin:$PATH"
+```
+
+Tested with Blender 5.3.0 (`bpy` from PyPI) on Linux. Not tested with an installed Blender app.
 
 ### 4. Validate a run manifest (`validate`)
 
-Checks manifest structure, safe relative paths (rejecting traversal and symlink escapes), file existence, byte sizes, SHA-256 hashes, and consistency between recorded evidence and check statuses.
+Checks manifest structure, safe relative paths (rejecting traversal and symlink escapes), file existence, byte sizes, SHA-256 hashes, and consistency between recorded evidence and check statuses. It also opens each `.glb` itself and compares its triangles, UVs and materials with the recorded numbers.
 
 ```bash
 python -m ghost_3d_kit validate out/treasure-chest/manifest.json
@@ -88,16 +100,19 @@ bash scripts/smoke.sh
 
 ## Repository Structure
 
-- `src/ghost_3d_kit/` — Core Python package (`cli.py`, `brief.py`, `plan.py`, `run.py`, `manifest.py`, `paths.py`, `errors.py`, and `blender/chest.py`).
-- `examples/treasure-chest.json` — Canonical static prop brief.
-- `skills/` — Four original Ghost agent skills:
+- `src/ghost_3d_kit/` — Core Python package (`cli.py`, `brief.py`, `plan.py`, `run.py`, `manifest.py`, `glb.py`, `paths.py`, `errors.py`, and `blender/chest.py`).
+- `examples/` — `treasure-chest.json` (offline mock) and `treasure-chest-blender.json` (real Blender).
+- `scripts/` — `smoke.sh`, and `blender-from-pypi/`, a small `blender` command for computers without the app.
+- `skills/` — Five Ghost agent skills:
   - `skills/ghost-sketch-to-mesh/SKILL.md`
   - `skills/ghost-game-ready/SKILL.md`
   - `skills/ghost-godot-drop/SKILL.md`
   - `skills/ghost-credit-gate/SKILL.md`
+  - `skills/3d-world-look/SKILL.md`
 - `docs/godot-handoff.md` — Manual Godot 4 `.glb` placement and verification checklist.
 - `docs/integrations/scenario.md` — Honest boundary and credit/quote rules for future Scenario integration.
 - `docs/upstream.md` — Primary documentation sources and provenance disclosure.
+- `docs/starter-instructions.md` — The owner's first instructions for this repository (history).
 - `tests/` — `pytest` suite covering brief validation, CLI runs, determinism, path traversal/symlinks, and manifest tampering.
 
 ---

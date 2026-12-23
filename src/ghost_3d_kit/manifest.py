@@ -9,6 +9,7 @@ from typing import Any
 from . import __version__
 from .brief import brief_sha256, load_json, validate_brief
 from .errors import KitError
+from .glb import inspect_glb
 from .paths import is_safe_relpath, resolve_inside
 
 MANIFEST_VERSION = 1
@@ -53,12 +54,14 @@ def build_manifest(brief: dict, provider: str, mode: str, artifacts: list[dict],
     }
 
 
-def _validate_artifacts(m: dict, run_dir: Path, errors: list[str]) -> set[str]:
+def _validate_artifacts(m: dict, run_dir: Path, errors: list[str]) -> dict[str, dict]:
+    """Check every listed file. Returns what each GLB file itself says, by path."""
     kinds: dict[str, str] = {}
     arts = m.get("artifacts")
     if not isinstance(arts, list) or not arts:
         errors.append("artifacts: must be a non-empty list")
-        return set()
+        return {}
+    glbs: dict[str, dict] = {}
     for i, a in enumerate(arts):
         where = f"artifacts[{i}]"
         if not isinstance(a, dict) or set(a) != set(ARTIFACT_KEYS):
@@ -92,10 +95,38 @@ def _validate_artifacts(m: dict, run_dir: Path, errors: list[str]) -> set[str]:
                           f"(manifest {a['bytes']}, file {size})")
         if a["sha256"] != sha256_file(path):
             errors.append(f"{where}: SHA-256 mismatch for {rel!r} (file was changed)")
-    return {rel for rel, kind in kinds.items() if kind == "glb"}
+        if a["kind"] == "glb":
+            glbs[rel] = {}
+            try:
+                glbs[rel] = inspect_glb(path)
+            except ValueError as exc:
+                errors.append(f"{where}: {rel!r} is not a usable GLB: {exc}")
+        elif rel.lower().endswith((".glb", ".gltf")):
+            errors.append(f"{where}: {rel!r} looks like a 3D file but its kind is {a['kind']!r}")
+    return glbs
 
 
-def _validate_checks(m: dict, glbs: set[str], errors: list[str]) -> list[dict]:
+def _compare_with_glb(cid: str, status: str, evidence: dict, brief: dict, glb: dict) -> str | None:
+    """Do the numbers in a geometric check match the file? Returns the problem, if any."""
+    if cid == "triangle_count":
+        if evidence.get("triangles") != glb["triangles"]:
+            return f"evidence says {evidence.get('triangles')!r} triangles, the file has " \
+                   f"{glb['triangles']}"
+        limit = brief.get("max_triangles")
+        fits = isinstance(limit, int) and glb["triangles"] <= limit
+        if (status == "passed") != fits:
+            return f"status {status!r} does not match {glb['triangles']} triangles with a " \
+                   f"limit of {limit!r}"
+    if cid == "uv_layers":
+        for key in ("mesh_count", "meshes_with_uvs"):
+            if evidence.get(key) != glb[key]:
+                return f"evidence says {key} {evidence.get(key)!r}, the file has {glb[key]}"
+    if cid == "materials" and evidence.get("materials") != glb["materials"]:
+        return "the materials in the evidence are not the ones in the file"
+    return None
+
+
+def _validate_checks(m: dict, glbs: dict[str, dict], errors: list[str]) -> list[dict]:
     checks = m.get("checks")
     if not isinstance(checks, list) or not checks:
         errors.append("checks: must be a non-empty list")
@@ -123,14 +154,19 @@ def _validate_checks(m: dict, glbs: set[str], errors: list[str]) -> list[dict]:
             errors.append(f"{where} ({cid}): skipped checks need a skip_reason")
         if cid in GEOMETRIC_CHECKS and status in ("passed", "failed"):
             src = evidence.get("measured_from") if isinstance(evidence, dict) else None
+            src = src if isinstance(src, str) else None
             if m.get("execution_mode") != "live" or src not in glbs:
                 errors.append(f"{where} ({cid}): geometric check marked {status!r} without "
                               "measurements from a listed GLB artifact in a live run")
+            elif glbs[src] and (problem := _compare_with_glb(
+                    cid, status, evidence, m.get("brief") or {}, glbs[src])):
+                errors.append(f"{where} ({cid}): {problem}")
         good.append(c)
     return good
 
 
-def _validate_readiness(m: dict, checks: list[dict], glbs: set[str], errors: list[str]):
+def _validate_readiness(m: dict, checks: list[dict], glbs: dict[str, dict],
+                        errors: list[str]) -> None:
     readiness, mode = m.get("readiness"), m.get("execution_mode")
     if readiness not in READINESS:
         errors.append(f"readiness: must be one of {', '.join(READINESS)}")

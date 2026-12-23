@@ -15,6 +15,7 @@ This repository (`ghost-3d-kit`) is an original, standalone Python toolkit and s
 
 - **Review date:** 2026-12-03
 - **Reviewed upstream commit SHAs:** None (`none` — no external repository was cloned or vendored into this repository; per `AGENTS.md`, commit SHAs must never be invented).
+- **Blender version tested:** 5.3.0, the `bpy` package from PyPI, on Linux x86_64 (2026-12-23). `requirements-blender.txt` pins it by hash and is the same file as in `GhostChatDev/ghost-blender-lab`.
 - **External live checks:** No paid or live external API calls were made during implementation or CI.
 
 ## 3. Licensing note
