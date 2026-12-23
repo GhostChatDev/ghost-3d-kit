@@ -2,7 +2,7 @@
 
 This guide explains how to bring a `.glb` asset into Godot 4 and verify it by hand.
 
-**Important:** Having this document or passing `python -m ghost_3d_kit validate` does **not** prove that Godot imported the asset cleanly. In this repository's automated environment, Godot is not installed and no live Godot import was executed.
+**Important:** Having this document or passing `python -m ghost_3d_kit validate` does **not** prove that Godot imported the asset cleanly. CI does not run Godot. The example chest was imported once by hand (see [upstream.md](upstream.md)); every other asset needs its own check.
 
 ## 1. When you have a real `.glb` vs. a mock run
 
