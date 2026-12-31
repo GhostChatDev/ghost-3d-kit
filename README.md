@@ -1,5 +1,8 @@
 # Ghost 3D Kit
 
+> **Moved.** Its skills now live in [ghost-blender-lab](https://github.com/GhostChatDev/ghost-blender-lab), which also builds, imports, rigs
+> and checks models. No new work happens here.
+
 Offline-first 3D game-asset pipeline CLI and agent skills toolkit for AI coding agents.
 
 `ghost-3d-kit` validates asset briefs, builds deterministic pipeline plans, runs an explicitly labeled offline mock workflow (or an optional local Blender procedural workflow when Blender is installed), writes cryptographic SHA-256 manifests, and validates artifact integrity without making network calls or paid API requests.

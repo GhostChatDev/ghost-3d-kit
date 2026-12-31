@@ -51,7 +51,7 @@ def cmd_run(args) -> int:
     print(f"Readiness: {manifest['readiness']} ({manifest['readiness_reason']})")
     print(f"Next: python -m ghost_3d_kit validate {run_dir / 'manifest.json'}")
     print(DISCLAIMER)
-    return 0
+    return 1 if manifest["readiness"] == "fail" else 0
 
 
 def cmd_validate(args) -> int:
@@ -59,7 +59,7 @@ def cmd_validate(args) -> int:
     print(f"Manifest valid: {len(m['artifacts'])} artifacts match their SHA-256 hashes.")
     print(f"Readiness: {m['readiness']} ({m['readiness_reason']})")
     print(DISCLAIMER)
-    return 0
+    return 1 if m["readiness"] == "fail" else 0
 
 
 def build_parser() -> argparse.ArgumentParser:
