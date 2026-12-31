@@ -181,3 +181,14 @@ def test_non_godot_engines_valid_brief_but_unsupported_run(ws, capsys):
         assert main(["run", p, "--provider", "mock"]) == 2
         capsys.readouterr()
 
+
+
+def test_failed_readiness_exits_1(ws, capsys, monkeypatch):
+    """The README promises exit 1 when a check fails, for `run` and `validate`."""
+    from ghost_3d_kit import cli
+
+    failed = {"readiness": "fail", "readiness_reason": "too many triangles", "artifacts": []}
+    monkeypatch.setattr(cli, "execute_run", lambda *a: (ws, failed))
+    monkeypatch.setattr(cli, "validate_manifest", lambda *a: failed)
+    assert main(["run", "brief.json", "--provider", "mock"]) == 1
+    assert main(["validate", "manifest.json"]) == 1
